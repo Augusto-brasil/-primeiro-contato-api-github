@@ -1,0 +1,14 @@
+# 1. Ambiente virtual Python
+venv/
+env/
+.env
+
+# 2. Arquivos compilados do Python
+__pycache__/
+*.pyc
+
+# 3. Arquivos de dados gerados pelo script
+*.csv
+
+# 4. Configurações do VSCode
+.vscode/
