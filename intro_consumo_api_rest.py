@@ -1,5 +1,6 @@
 # Iniciando estudos em Consumo de  API 
 import requests
+import pandas as pd
 
 # 1 - Mapeando Informações da API do GitHub
 base_api = 'https://api.github.com' # URL base da API
@@ -18,22 +19,31 @@ if response.status_code == 200:
     print(f"Total de repositórios encontrados: {len(dados_repos)}")
     print("-" * 40) 
 
-    # 3 - Extraindo dados importantes de cada repositório
-    for repo in dados_repos:
-        nome = repo['name']
-        linguagem = repo['language']
-        estrelas = repo['stargazers_count']
-        descricao = repo['description']
-        
-        # Tratando descrição vazia pra não dar erro
-        if descricao is None:
-            descricao = "Sem descrição"
+      # 3 - Extraindo dados 
+    lista_para_csv = [] 
 
-        print(f"Repositório: {nome}")
-        print(f"Linguagem principal: {linguagem}")
-        print(f"Estrelas: {estrelas}")
-        print(f"Descrição: {descricao}")
-        print("-" * 40) 
+    for repo in dados_repos:
+        # Tratando campos que podem vir vazios
+        descricao = repo['description'] if repo['description'] else "Sem descrição"
+        linguagem = repo['language'] if repo['language'] else "Não informado"
+
+        dados_repo = {
+            'Nome_Repositorio': repo['name'],
+            'Linguagem': linguagem,
+            'Estrelas': repo['stargazers_count'],
+            'Descricao': descricao,
+            'URL': repo['html_url']
+        }
+        lista_para_csv.append(dados_repo)
+
+        print(f"Repositório: {dados_repo['Nome_Repositorio']} | Linguagem: {dados_repo['Linguagem']}")
+
+    # 4 - Exportando para CSV
+    df = pd.DataFrame(lista_para_csv) 
+    df.to_csv('repositorios_github.csv', index=False, encoding='utf-8-sig') 
+    
+    print("-" * 40)
+    print("Arquivo 'repositorios_github.csv' criado com sucesso!")
 
 else:
     print(f"Erro na requisição. Status code: {response.status_code}")
